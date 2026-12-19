@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="snakeeWars/snakeeWars.vcxproj" />
+  <Project Path="snakeeWars/snakeeWars.vcxproj" Id="bc2c35f6-0009-46de-9ba7-7dbb59715a51" />
 </Solution>
