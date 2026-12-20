@@ -3,19 +3,20 @@
 #include <GL/glut.h>
 
 namespace {
+    // اول map
     int gActiveMap = 1;
-
+//3d function
     void DrawBlock3D(int gx, int gy, float height, float r, float g, float b, float size = 1.0f) {
         glColor3f(r, g, b);
         glPushMatrix();
-        glTranslatef(gx + 0.5f, height * 0.5f, -(gy + 0.5f));
+        glTranslatef(  gx + 0.5f , height * 0.5f, -(gy + 0.5f)); //لمكعب في نص المربع مش على الحرف -قاعدة المكعب تبقى على الأرض
         glScalef(size, height, size);
         glutSolidCube(1.0);
         glPopMatrix();
     }
 
-    void DrawRim3D(int w, int h) {
-        for (int x = -1; x <= w; ++x) {
+    void DrawRim3D(int w, int h) { //هناخد عرض الخريطه وطولها عشان نعمل الفريم حواليها
+        for (int x = -1; x <= w; ++x) { // عشان الفريم يغطي كل المساحه
             DrawBlock3D(x, -1, 0.35f, 0.20f, 0.22f, 0.28f);
             DrawBlock3D(x, h, 0.35f, 0.20f, 0.22f, 0.28f);
         }
@@ -37,15 +38,16 @@ int GetActiveMap() {
 bool IsMapObstacle(const GameWorld& world, int x, int y) {
     int w = world.gridWidth;
     int h = world.gridHeight;
-
-    if (x < 0 || x >= w || y < 0 || y >= h) return true;
+    // الخروج عن حدود الخريطه
+    if (x < 0 || x >= w || y < 0 || y >= h) return true;  
 
     if (gActiveMap == 1) {
-        return (x == 0 || x == w - 1 || y == 0 || y == h - 1);
+        return (x == 0 || x == w - 1 || y == 0 || y == h - 1); // إطار خارجي مغلق
     }
     else if (gActiveMap == 2) {
         int leftWallStart = w / 5;
         int leftWallEnd = (w / 2) - 2;
+
         int rightWallStart = (w / 2) + 3;
         int rightWallEnd = w - (w / 5);
 
@@ -77,7 +79,7 @@ bool IsMapObstacle(const GameWorld& world, int x, int y) {
     }
     return false;
 }
-
+// المكان متاح وفاضي ولا لا
 bool IsOccupied(const GameWorld& world, int x, int y) {
     if (IsMapObstacle(world, x, y)) return true;
 
@@ -103,16 +105,16 @@ Vec2i FindFreeCell(const GameWorld& world) {
     for (int attempt = 0; attempt < 800; ++attempt) {
         int fx = std::rand() % world.gridWidth;
         int fy = std::rand() % world.gridHeight;
-        if (!IsOccupied(world, fx, fy)) return { fx, fy };
+        if (!IsOccupied(world, fx, fy)) return { fx, fy }; // المكان فاضي
     }
-    return { -1, -1 };
+    return { -1, -1 }; //مش فاضي
 }
 
 void EnsureTwoApples(GameWorld& world) {
     while (static_cast<int>(world.apples.size()) < 2) {
-        Vec2i cell = FindFreeCell(world);
-        if (cell.x == -1) break;
-        world.apples.push_back(cell);
+        Vec2i cell = FindFreeCell(world);   //بتجيب خلية فاضية  وتضيف تفاحة، 
+        if (cell.x == -1) break;   //وبتوقف لو مفيش مكان متاح
+        world.apples.push_back(cell);  //ضيف التفاحة الجديدة في المربع الفاضي
     }
 }
 
@@ -120,7 +122,7 @@ void UpdateStar(GameWorld& world) {
     if (world.star.active) {
         world.star.ttlTicks--;
         if (world.star.ttlTicks <= 0) {
-            world.star.active = false;
+            world.star.active = false;   //اختفت
             world.star.pos = { -1, -1 };
         }
         return;
